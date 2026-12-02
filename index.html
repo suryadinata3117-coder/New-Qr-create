@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Dynamic QR Code Manager</title>
+<meta name="description" content="Kelola QR Code dinamis dengan akun pembuat dan database JSON langsung di GitHub.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.land{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:var(--bg)}
+.land-copy{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:56px clamp(24px,6vw,96px);max-width:680px}
+.land-copy .brand{color:var(--navy);padding:0}
+.land-copy h1{font-size:clamp(32px,4.4vw,52px);font-weight:800;letter-spacing:-.035em;line-height:1.08}
+.land-copy p{font-size:17px;color:var(--ink-2);max-width:48ch}
+.land-cta{display:flex;gap:12px;flex-wrap:wrap}
+.land-art{background:var(--navy);display:grid;place-items:center;padding:40px;position:relative;overflow:hidden}
+.flow{display:grid;gap:14px;width:min(380px,100%)}
+.node{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-md);padding:14px 16px;color:#dbe2ff;font-size:13.5px}
+.node b{display:block;color:#fff;font-size:14px;margin-bottom:2px}
+.node.live{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(6,182,212,.14)}
+.arrow{justify-self:center;color:#6f7fb0;font-size:12px}
+.qr-big{width:92px;height:92px;border-radius:10px;background:#fff;padding:8px;display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);gap:2px;justify-self:center}
+.qr-big i{background:var(--navy);border-radius:1px}.qr-big i.o{background:transparent}
+@media(max-width:860px){.land{grid-template-columns:1fr}.land-art{padding:32px 20px}}
+</style>
+</head>
+<body>
+<main class="land">
+  <section class="land-copy">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Dynamic QR</span>
+    <h1>Cetak QR sekali. Ganti tujuannya kapan saja.</h1>
+    <p>Kelola semua QR Code dalam satu sistem berakun. Setiap tautan tersimpan sebagai kode JSON di repository GitHub—berjalan 100% di GitHub Pages tanpa server tambahan.</p>
+    <div class="land-cta">
+      <a class="btn btn-primary" id="cta-primary" href="login.html">Masuk / Daftar Akun</a>
+      <a class="btn" id="cta-secondary" href="dashboard.html">Buka Dashboard</a>
+    </div>
+  </section>
+  <section class="land-art" aria-label="Cara kerja">
+    <div class="flow">
+      <div class="node"><b>1. Akun &amp; Kontrol Pembuat</b>Login akun untuk membuat, menyaring, &amp; mengelola link</div>
+      <div class="arrow">tersimpan di GitHub</div>
+      <div class="node"><b>2. QR Code (Dinamis / Langsung)</b>Dinamis mengarah ke redirect.html?id=QR001</div>
+      <div class="qr-big" aria-hidden="true"></div>
+      <div class="arrow">dipindai</div>
+      <div class="node live"><b>3. data/qr-codes.json</b>QR001 → otomatis dialihkan ke URL tujuan terbaru</div>
+      <div class="arrow">langsung terbuka</div>
+      <div class="node"><b>4. Halaman Tujuan</b>Langsung menuju link tujuan Anda</div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { getSessionUser } from './assets/js/auth.js';
+const u = getSessionUser();
+if (u) {
+  document.getElementById('cta-primary').textContent = `Buka Dashboard (@${u.username})`;
+  document.getElementById('cta-primary').href = 'dashboard.html';
+  document.getElementById('cta-secondary').textContent = 'Buat QR Baru';
+  document.getElementById('cta-secondary').href = 'qr-create.html';
+}
+</script>
+<script>
+(function(){var p="1110111,1010101,1110111,0101010,1110111,1010101,1110111".split(","),b=document.querySelector(".qr-big");
+p.forEach(function(r){r.split("").forEach(function(c){var i=document.createElement("i");if(c==="0")i.className="o";b.appendChild(i);});});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buat QR · Dynamic QR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
+<link rel="stylesheet" href="assets/css/forms.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.460.0/umd/lucide.min.js" defer></script>
+<script src="assets/js/vendor/qrcode.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Dynamic QR</a>
+    <nav class="nav">
+      <a href="dashboard.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+      <a href="qr-create.html" aria-current="page"><i data-lucide="qr-code"></i>Buat QR</a>
+      <a href="users.html"><i data-lucide="users"></i>Akun &amp; GitHub</a>
+      <a href="dashboard.html#riwayat"><i data-lucide="history"></i>Riwayat URL</a>
+      <a href="dashboard.html#backup"><i data-lucide="database-backup"></i>Backup &amp; Sync</a>
+    </nav>
+    <div class="sidebar-user" id="sidebar-user">Memuat sesi…</div>
+    <div class="sidebar-foot"><strong>QR tetap, tujuan berganti</strong>Ubah URL kapan saja tanpa mencetak ulang.</div>
+  </aside>
+  <div class="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-icon menu-btn" type="button" aria-label="Buka menu" aria-expanded="false"><i data-lucide="menu"></i></button>
+      <div class="grow"><h1>Buat QR baru</h1><div class="sub" id="create-sub">Setiap QR tercatat di bawah akun pembuat Anda.</div></div>
+      <div class="topbar-actions">
+        <div class="user-chip" id="user-chip" hidden></div>
+        <button class="btn btn-icon" type="button" id="btn-logout" title="Keluar" hidden><i data-lucide="log-out"></i></button>
+      </div>
+    </header>
+    <main class="content">
+      <div class="notice" id="file-warning" role="alert" hidden><strong>Halaman dibuka lewat file://</strong> Browser memblokir JavaScript modul dari file lokal. Jalankan lewat GitHub Pages atau server statis lokal agar QR dan tombol berfungsi.</div>
+      <div class="form-grid">
+        <form class="card" id="qr-form" novalidate>
+          <div class="card-head"><h2>Detail QR</h2></div>
+          <div class="form-body">
+            <div class="field"><label for="name">Nama</label><input id="name" type="text" placeholder="Instagram Pribadi" maxlength="80" autocomplete="off"><span class="error-text" id="name-err"></span></div>
+            <div class="field"><label for="qr-id">Kode pendek (permanen)</label><input id="qr-id" type="text" class="mono" placeholder="IG001" maxlength="32" autocomplete="off"><span class="hint">Setelah disimpan, kode ini tidak bisa diubah.</span><span class="error-text" id="qr-id-err"></span></div>
+            <div class="field"><label for="destination_url">URL tujuan</label><input id="destination_url" type="url" placeholder="https://instagram.com/username" autocomplete="off"><span class="error-text" id="destination_url-err"></span></div>
+            <div class="field">
+              <label for="qr-mode">Mode pengalihan QR</label>
+              <select id="qr-mode">
+                <option value="dynamic">Dinamis (via redirect.html → otomatis ke URL tujuan, bisa diganti kapan saja)</option>
+                <option value="direct">Langsung (QR berisi URL tujuan secara langsung tanpa redirect)</option>
+              </select>
+              <span class="hint" id="mode-hint">Saat dipindai, <code>redirect.html</code> membaca <code>data/qr-codes.json</code> di GitHub lalu langsung mengarahkan ke URL tujuan Anda.</span>
+            </div>
+            <div class="field"><label for="description">Deskripsi (opsional)</label><textarea id="description" maxlength="200" placeholder="Untuk kartu nama"></textarea></div>
+            <div class="field"><span class="label">Warna</span>
+              <div class="color-row"><input id="fg" type="color" value="#0f1b3d" aria-label="Warna QR"><span>QR</span><input id="bg" type="color" value="#ffffff" aria-label="Warna latar"><span>Latar</span></div>
+              <span class="hint" id="color-hint">Pakai kontras tinggi: QR gelap di atas latar terang paling mudah dipindai.</span></div>
+            <div class="field"><label for="logo">Logo tengah (opsional)</label><input id="logo" type="file" accept="image/png,image/jpeg,image/webp"><span class="hint">PNG, JPG, atau WebP, maksimal 150 KB.</span><span class="error-text" id="logo-err"></span></div>
+          </div>
+          <div class="form-foot">
+            <span class="save-state" id="save-state" role="status"></span>
+            <button class="btn" type="button" id="btn-new" hidden><i data-lucide="plus"></i>QR baru</button>
+            <a class="btn" href="dashboard.html" id="btn-dash" hidden>Ke dashboard</a>
+            <button class="btn btn-primary" type="submit" id="btn-save"><i data-lucide="save"></i>Simpan QR</button>
+          </div>
+        </form>
+        <section class="card" aria-label="Pratinjau">
+          <div class="card-head"><h2>Pratinjau</h2></div>
+          <div class="preview">
+            <div class="preview-box"><canvas id="qr-canvas" width="512" height="512" style="width:216px;height:216px" hidden></canvas><div class="empty" id="preview-empty" style="padding:12px"><i data-lucide="qr-code"></i><p id="preview-msg">Isi kode pendek untuk melihat QR.</p></div></div>
+            <div style="text-align:center;max-width:100%"><div class="hint">Isi data QR</div><div class="mono" id="redirect-url" style="overflow-wrap:anywhere">-</div></div>
+            <div style="text-align:center;max-width:100%"><div class="hint">Tujuan akhir saat dipindai</div><div class="mono" id="target-url-preview" style="overflow-wrap:anywhere;color:var(--indigo)">-</div></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+              <button class="btn btn-primary" type="button" id="btn-png" disabled><i data-lucide="download"></i>PNG</button>
+              <button class="btn" type="button" id="btn-svg" disabled><i data-lucide="download"></i>SVG</button>
+              <button class="btn" type="button" id="btn-json" disabled><i data-lucide="copy"></i>Salin JSON</button>
+              <a class="btn" id="btn-test-open" href="#" target="_blank" rel="noopener" hidden><i data-lucide="external-link"></i>Uji Redirect</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<script>if(location.protocol==="file:")document.getElementById("file-warning").hidden=false;</script>
+<script type="module" src="assets/js/qr-create.js"></script>
+</body>
+</html>

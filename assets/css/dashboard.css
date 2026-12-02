@@ -1,0 +1,36 @@
+/* dashboard.css - statistik, toolbar, tabel QR, aktivitas */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat{padding:18px 20px;display:grid;gap:4px}
+.stat-label{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-weight:600;font-size:13px}
+.stat-label .i{color:var(--indigo)}
+.stat-value{font-size:30px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat:first-child{background:linear-gradient(135deg,var(--indigo),var(--blue));border:0;color:#fff}
+.stat:first-child .stat-label,.stat:first-child .stat-label .i{color:#dbe2ff}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.toolbar select{width:auto}
+.search{position:relative;flex:1;min-width:200px}
+.search .i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+.search input{padding-left:36px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 20px;text-align:left;font-size:12.5px;font-weight:700;color:var(--ink-3);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:14px 20px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fafbfe}
+.qr-cell{display:flex;align-items:center;gap:14px;min-width:220px}
+.qr-thumb{width:52px;height:52px;border-radius:var(--r-sm);border:1px solid var(--line);background:#fff;padding:3px;display:grid;place-items:center;flex:none}
+.qr-thumb canvas,.qr-thumb img{width:100%;height:100%}
+.qr-name{font-weight:700}
+.qr-url{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-3);font-size:13px}
+.row-actions{display:flex;gap:6px;justify-content:flex-end}
+.activity{list-style:none;margin:0;padding:6px 20px 14px}
+.activity li{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.activity li:last-child{border-bottom:0}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#eef0ff;color:var(--indigo)}
+.dot .i{width:16px;height:16px}
+.activity .when{font-size:12.5px;color:var(--ink-3)}
+.activity .what{font-size:13.5px;overflow-wrap:anywhere}
+.recent{display:grid;gap:10px;padding:16px 20px}
+.recent a{display:flex;align-items:center;gap:12px;padding:8px;border-radius:var(--r-sm);color:var(--navy)}
+.recent a:hover{background:#f3f4fb}
+.sk-row{height:52px;margin:12px 20px}

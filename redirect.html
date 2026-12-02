@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mengalihkan… · Dynamic QR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.redir-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.redir-card{width:min(460px,100%);padding:32px 28px;text-align:center;display:grid;gap:14px;justify-items:center}
+.redir-spin{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--indigo);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.redir-url{font-size:13px;color:var(--ink-2);background:#f3f4fb;padding:8px 12px;border-radius:var(--r-sm);max-width:100%;overflow-wrap:anywhere}
+.redir-err-icon{width:48px;height:48px;border-radius:50%;background:var(--danger-bg);color:var(--danger);display:grid;place-items:center;font-weight:800;font-size:20px}
+.redir-warn-icon{width:48px;height:48px;border-radius:50%;background:#fef3c7;color:#b45309;display:grid;place-items:center;font-weight:800;font-size:20px}
+</style>
+</head>
+<body>
+<main class="redir-wrap">
+  <section class="card redir-card" id="state-loading">
+    <div class="redir-spin" aria-hidden="true"></div>
+    <h1>Mengalihkan ke tujuan…</h1>
+    <p class="hint" id="loading-sub">Membaca data tautan terbaru dari repository.</p>
+    <div class="mono redir-url" id="target-preview" hidden></div>
+    <a class="btn btn-primary" id="manual-link" href="#" hidden>Buka tautan sekarang</a>
+  </section>
+
+  <section class="card redir-card" id="state-error" hidden>
+    <div id="err-badge" class="redir-err-icon">!</div>
+    <h1 id="err-title">Tautan tidak ditemukan</h1>
+    <p id="err-desc" style="color:var(--ink-2)">Kode QR tidak terdaftar atau belum disinkronkan ke GitHub.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+      <a class="btn btn-primary" href="dashboard.html">Buka Dashboard</a>
+      <a class="btn" href="index.html">Beranda</a>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { resolveGhSettings, readGithubJsonWithMeta, readStaticJson } from './assets/js/github-db.js';
+import { isValidHttpUrl } from './assets/js/qr-generator.js';
+
+const $ = (id) => document.getElementById(id);
+
+function getRequestedId() {
+  const sp = new URLSearchParams(location.search);
+  let id = sp.get('id');
+  if (!id && location.hash) {
+    const hp = new URLSearchParams(location.hash.replace(/^#/, ''));
+    id = hp.get('id');
+  }
+  return String(id || '').trim();
+}
+
+function getLocalEntry(id) {
+  try {
+    const arr = JSON.parse(localStorage.getItem('dynamicqr.codes') || '[]');
+    if (!Array.isArray(arr)) return null;
+    return arr.find((q) => String(q?.id || '').toLowerCase() === id.toLowerCase()) || null;
+  } catch {
+    return null;
+  }
+}
+
+function findInList(list, id) {
+  const arr = Array.isArray(list) ? list : Array.isArray(list?.codes) ? list.codes : [];
+  return arr.find((q) => String(q?.id || '').toLowerCase() === id.toLowerCase()) || null;
+}
+
+function showError(title, desc, warn = false) {
+  $('state-loading').hidden = true;
+  $('state-error').hidden = false;
+  $('err-badge').className = warn ? 'redir-warn-icon' : 'redir-err-icon';
+  $('err-title').textContent = title;
+  $('err-desc').textContent = desc;
+  document.title = title + ' · Dynamic QR';
+}
+
+async function resolveEntry(id) {
+  const localEntry = getLocalEntry(id);
+  let remoteEntry = null;
+
+  try {
+    const settings = await resolveGhSettings();
+    if (settings.owner && settings.repo) {
+      const apiRes = await readGithubJsonWithMeta('data/qr-codes.json', settings);
+      if (apiRes.ok && apiRes.data) {
+        remoteEntry = findInList(apiRes.data, id);
+      }
+    }
+  } catch {}
+
+  if (!remoteEntry) {
+    try {
+      const staticData = await readStaticJson('data/qr-codes.json');
+      remoteEntry = findInList(staticData, id);
+    } catch {}
+  }
+
+  if (remoteEntry && localEntry) {
+    const tR = Date.parse(remoteEntry.updated_at || remoteEntry.created_at || 0) || 0;
+    const tL = Date.parse(localEntry.updated_at || localEntry.created_at || 0) || 0;
+    return tL > tR ? localEntry : remoteEntry;
+  }
+  return remoteEntry || localEntry;
+}
+
+async function run() {
+  const id = getRequestedId();
+  if (!id) {
+    showError('Kode QR kosong', 'Parameter ?id= tidak ditemukan pada URL.');
+    return;
+  }
+
+  const entry = await resolveEntry(id);
+  if (!entry) {
+    showError(
+      'QR Code tidak ditemukan',
+      `Kode "${id}" tidak ada di database GitHub (data/qr-codes.json). Jika baru dibuat, pastikan sudah tersinkronisasi ke repository.`
+    );
+    return;
+  }
+
+  if (entry.is_active === false) {
+    showError(
+      'QR Code dinonaktifkan',
+      `QR Code "${entry.name || entry.id}" sedang dinonaktifkan oleh pemiliknya.`,
+      true
+    );
+    return;
+  }
+
+  if (!isValidHttpUrl(entry.destination_url)) {
+    showError('URL tujuan tidak valid', 'Tautan tujuan harus diawali http:// atau https://.');
+    return;
+  }
+
+  const target = entry.destination_url;
+  $('loading-sub').textContent = entry.name ? `Menuju ${entry.name}…` : 'Tautan ditemukan, mengalihkan…';
+  $('target-preview').textContent = target;
+  $('target-preview').hidden = false;
+  $('manual-link').href = target;
+  $('manual-link').hidden = false;
+
+  location.replace(target);
+}
+
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Dynamic QR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
+<link rel="stylesheet" href="assets/css/forms.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.460.0/umd/lucide.min.js" defer></script>
+<script src="assets/js/vendor/qrcode.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Dynamic QR</a>
+    <nav class="nav">
+      <a href="dashboard.html" aria-current="page"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+      <a href="qr-create.html"><i data-lucide="qr-code"></i>Buat QR</a>
+      <a href="users.html"><i data-lucide="users"></i>Akun &amp; GitHub</a>
+      <a href="#riwayat"><i data-lucide="history"></i>Riwayat URL</a>
+      <a href="#backup"><i data-lucide="database-backup"></i>Backup &amp; Sync</a>
+    </nav>
+    <div class="sidebar-user" id="sidebar-user">Memuat sesi…</div>
+    <div class="sidebar-foot"><strong>QR tetap, tujuan berganti</strong>Ubah URL kapan saja tanpa mencetak ulang.</div>
+  </aside>
+  <div class="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-icon menu-btn" type="button" aria-label="Buka menu" aria-expanded="false"><i data-lucide="menu"></i></button>
+      <div class="grow"><h1>Dashboard</h1><div class="sub" id="sync-status">Menyinkronkan data dari GitHub…</div></div>
+      <div class="topbar-actions">
+        <a class="sync-pill" id="sync-pill" href="users.html#github-settings" title="Pengaturan koneksi GitHub"><span class="dot-s"></span><span id="sync-pill-text">Mode Lokal</span></a>
+        <div class="user-chip" id="user-chip" hidden></div>
+        <button class="btn btn-icon" type="button" id="btn-logout" title="Keluar" hidden><i data-lucide="log-out"></i></button>
+        <a class="btn btn-primary" href="qr-create.html"><i data-lucide="plus"></i>Buat QR</a>
+      </div>
+    </header>
+    <main class="content">
+      <section class="stats" aria-label="Ringkasan">
+        <div class="card stat"><div class="stat-label"><i data-lucide="qr-code"></i>Total QR</div><div class="stat-value" id="stat-total">–</div></div>
+        <div class="card stat"><div class="stat-label"><i data-lucide="circle-check"></i>Aktif</div><div class="stat-value" id="stat-active">–</div></div>
+        <div class="card stat"><div class="stat-label"><i data-lucide="circle-slash"></i>Nonaktif</div><div class="stat-value" id="stat-inactive">–</div></div>
+        <div class="card stat"><div class="stat-label"><i data-lucide="repeat"></i>Perubahan URL</div><div class="stat-value" id="stat-changes">–</div></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card" aria-labelledby="list-title">
+          <div class="card-head">
+            <h2 id="list-title">Daftar QR Code</h2>
+            <button class="btn" type="button" id="btn-refresh"><i data-lucide="refresh-cw"></i>Muat ulang</button>
+          </div>
+          <div class="toolbar">
+            <div class="search"><i data-lucide="search"></i><label class="sr-only" for="search">Cari QR</label><input id="search" type="search" placeholder="Cari nama, kode, URL, atau pembuat"></div>
+            <label class="sr-only" for="filter-creator">Filter pembuat</label>
+            <select id="filter-creator">
+              <option value="all">Semua pembuat</option>
+              <option value="mine">Milik saya</option>
+            </select>
+            <label class="sr-only" for="filter-status">Filter status</label>
+            <select id="filter-status">
+              <option value="all">Semua status</option>
+              <option value="active">Aktif</option>
+              <option value="inactive">Nonaktif</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>QR Code</th>
+                  <th>Kode &amp; Mode</th>
+                  <th>Pembuat</th>
+                  <th>Status</th>
+                  <th>Dibuat</th>
+                  <th><span class="sr-only">Aksi</span></th>
+                </tr>
+              </thead>
+              <tbody id="qr-table-body"><tr><td colspan="6"><div class="skeleton sk-row"></div><div class="skeleton sk-row"></div></td></tr></tbody>
+            </table>
+          </div>
+          <div class="empty" id="qr-empty" hidden>
+            <i data-lucide="qr-code"></i><h3>Belum ada QR Code</h3><p id="qr-empty-desc">Buat QR pertama Anda, lalu ganti tujuannya kapan saja.</p>
+            <a class="btn btn-primary" href="qr-create.html">Buat QR pertama</a>
+          </div>
+        </section>
+
+        <div style="display:grid;gap:20px">
+          <section class="card" aria-labelledby="recent-title">
+            <div class="card-head"><h2 id="recent-title">QR terbaru</h2></div>
+            <div class="recent" id="recent-list"><div class="skeleton sk-row" style="margin:0"></div></div>
+          </section>
+
+          <section class="card" id="riwayat" aria-labelledby="act-title">
+            <div class="card-head"><h2 id="act-title">Aktivitas terakhir</h2></div>
+            <ul class="activity" id="activity-list"><li><span class="dot"><i data-lucide="clock"></i></span><span class="what">Memuat aktivitas…</span></li></ul>
+          </section>
+
+          <section class="card" id="backup" aria-labelledby="backup-title">
+            <div class="card-head"><h2 id="backup-title">Backup &amp; Sinkronisasi GitHub</h2></div>
+            <div class="form-body" style="display:grid;gap:10px">
+              <p class="hint" id="backup-hint">Semua data tersimpan di <code>data/qr-codes.json</code>. Gunakan tombol berikut untuk sinkronisasi manual atau cadangan JSON.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button class="btn btn-primary" type="button" id="btn-sync-push"><i data-lucide="upload-cloud"></i>Push ke GitHub</button>
+                <button class="btn" type="button" id="btn-export"><i data-lucide="download"></i>Unduh JSON</button>
+                <label class="btn" style="cursor:pointer"><i data-lucide="upload"></i>Impor JSON<input id="import-file" type="file" accept="application/json,.json" hidden></label>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script type="module" src="assets/js/dashboard.js"></script>
+</body>
+</html>

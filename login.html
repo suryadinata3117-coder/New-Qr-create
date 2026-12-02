@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk · Dynamic QR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/forms.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.460.0/umd/lucide.min.js" defer></script>
+<style>
+.auth-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#eef1ff 0%,#f6f7fb 55%,#ecfeff 100%)}
+.auth-box{width:min(460px,100%);display:grid;gap:16px}
+.auth-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.auth-head .brand{color:var(--navy);padding:0}
+.auth-card{padding:24px;display:grid;gap:18px}
+.auth-sub{color:var(--ink-2);font-size:13.5px}
+.gh-drawer{border-top:1px solid var(--line);padding-top:14px}
+.gh-drawer summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px;list-style:none}
+.gh-drawer summary::-webkit-details-marker{display:none}
+.gh-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:480px){.gh-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="auth-page">
+  <div class="auth-box">
+    <div class="auth-head">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Dynamic QR</a>
+      <a class="btn" href="index.html">Beranda</a>
+    </div>
+
+    <section class="card auth-card">
+      <div class="notice" id="setup-banner" hidden style="margin-bottom:0">
+        <strong>Setup awal sistem:</strong> Belum ada akun terdaftar di <code>data/users.json</code>. Buat akun <b>Admin</b> pertama terlebih dahulu.
+      </div>
+
+      <div class="tabs" id="auth-tabs" role="tablist">
+        <button class="tab-btn" type="button" id="tab-login" role="tab" aria-selected="true">Masuk</button>
+        <button class="tab-btn" type="button" id="tab-register" role="tab" aria-selected="false">Daftar akun</button>
+      </div>
+
+      <div id="auth-alert" hidden></div>
+
+      <!-- Form Masuk -->
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" type="text" placeholder="admin" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Kata sandi</label>
+          <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary" type="submit" id="btn-login" style="width:100%">
+          <i data-lucide="log-in"></i>Masuk ke Dashboard
+        </button>
+      </form>
+
+      <!-- Form Daftar / Setup Admin -->
+      <form id="register-form" hidden novalidate>
+        <div class="field">
+          <label for="reg-name">Nama tampilan</label>
+          <input id="reg-name" type="text" placeholder="Budi Santoso" maxlength="60" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="reg-username">Username</label>
+          <input id="reg-username" type="text" class="mono" placeholder="budi" maxlength="24" autocomplete="username">
+          <span class="hint">3-24 karakter: huruf, angka, titik, _ atau -.</span>
+        </div>
+        <div class="field">
+          <label for="reg-password">Kata sandi</label>
+          <input id="reg-password" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="reg-password2">Ulangi kata sandi</label>
+          <input id="reg-password2" type="password" placeholder="Ketik ulang kata sandi" autocomplete="new-password">
+        </div>
+        <button class="btn btn-primary" type="submit" id="btn-register" style="width:100%">
+          <i data-lucide="user-plus"></i><span id="reg-btn-label">Buat akun</span>
+        </button>
+      </form>
+
+      <!-- Drawer Koneksi GitHub -->
+      <details class="gh-drawer" id="gh-drawer">
+        <summary><i data-lucide="github"></i>Koneksi Repository GitHub (opsional saat masuk, wajib untuk simpan permanen ke repo)</summary>
+        <p class="hint" style="margin-top:8px">Database disimpan sebagai file JSON di repository GitHub Anda. Masukkan detail repo &amp; Personal Access Token (izin Contents: Read &amp; Write) agar perubahan langsung ter-commit ke GitHub.</p>
+        <div class="gh-grid">
+          <div class="field" style="margin-bottom:8px">
+            <label for="gh-owner">Owner / Username</label>
+            <input id="gh-owner" type="text" class="mono" placeholder="username">
+          </div>
+          <div class="field" style="margin-bottom:8px">
+            <label for="gh-repo">Nama Repo</label>
+            <input id="gh-repo" type="text" class="mono" placeholder="dynamic-qr">
+          </div>
+        </div>
+        <div class="gh-grid" style="margin-top:0">
+          <div class="field" style="margin-bottom:8px">
+            <label for="gh-branch">Branch</label>
+            <input id="gh-branch" type="text" class="mono" placeholder="main" value="main">
+          </div>
+          <div class="field" style="margin-bottom:8px">
+            <label for="gh-token">GitHub PAT (Token)</label>
+            <input id="gh-token" type="password" class="mono" placeholder="ghp_... / github_pat_...">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn" type="button" id="btn-save-gh">Simpan &amp; Uji Koneksi</button>
+          <span class="hint" id="gh-test-status"></span>
+        </div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { icons, toast } from './assets/js/utils.js';
+import {
+  syncUsersFromGithub,
+  listUsers,
+  getAppConfig,
+  loginUser,
+  registerUser,
+  getSessionUser
+} from './assets/js/auth.js';
+import {
+  resolveGhSettings,
+  saveLocalGhConfig,
+  saveGhToken,
+  inferPagesUrl,
+  testGithubConnection
+} from './assets/js/github-db.js';
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const nextTarget = params.get('next');
+const safeNext = nextTarget && /^[a-zA-Z0-9_.-]+(\?[^#]*)?(#.*)?$/.test(nextTarget) ? nextTarget : 'dashboard.html';
+
+let firstTimeSetup = false;
+
+function showAlert(msg, ok = false) {
+  const box = $('auth-alert');
+  if (!msg) {
+    box.hidden = true;
+    box.textContent = '';
+    return;
+  }
+  box.className = ok ? 'alert-ok' : 'alert-err';
+  box.textContent = msg;
+  box.hidden = false;
+}
+
+function switchTab(mode) {
+  showAlert('');
+  const isReg = mode === 'register';
+  $('tab-login').setAttribute('aria-selected', String(!isReg));
+  $('tab-register').setAttribute('aria-selected', String(isReg));
+  $('login-form').hidden = isReg;
+  $('register-form').hidden = !isReg;
+}
+
+$('tab-login').addEventListener('click', () => switchTab('login'));
+$('tab-register').addEventListener('click', () => switchTab('register'));
+
+$('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showAlert('');
+  const btn = $('btn-login');
+  btn.disabled = true;
+  const res = await loginUser($('login-username').value, $('login-password').value);
+  btn.disabled = false;
+  if (!res.ok) {
+    showAlert(res.message);
+    return;
+  }
+  location.replace(safeNext);
+});
+
+$('register-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showAlert('');
+  const p1 = $('reg-password').value;
+  const p2 = $('reg-password2').value;
+  if (p1 !== p2) {
+    showAlert('Konfirmasi kata sandi tidak cocok.');
+    return;
+  }
+  const btn = $('btn-register');
+  btn.disabled = true;
+  const res = await registerUser({
+    username: $('reg-username').value,
+    displayName: $('reg-name').value,
+    password: p1
+  });
+  btn.disabled = false;
+  if (!res.ok) {
+    showAlert(res.message);
+    return;
+  }
+  if (!res.user.is_active) {
+    showAlert('Akun berhasil didaftarkan dan menunggu persetujuan Admin sebelum dapat masuk.', true);
+    switchTab('login');
+    return;
+  }
+  // Auto-login immediately after successful registration/setup
+  await loginUser(res.user.username, p1);
+  if (!res.synced) {
+    toast('Akun dibuat secara lokal. Hubungkan Token GitHub di Pengaturan agar tersimpan ke repository.', 'info', 4500);
+  }
+  location.replace(safeNext);
+});
+
+$('btn-save-gh').addEventListener('click', async () => {
+  const owner = $('gh-owner').value.trim();
+  const repo = $('gh-repo').value.trim();
+  const branch = $('gh-branch').value.trim() || 'main';
+  const token = $('gh-token').value.trim();
+  saveLocalGhConfig({ owner, repo, branch, pages_base_url: inferPagesUrl(owner, repo) });
+  if (token) saveGhToken(token);
+  $('gh-test-status').textContent = 'Menguji koneksi…';
+  const test = await testGithubConnection();
+  if (!test.ok) {
+    $('gh-test-status').textContent = test.message;
+    return;
+  }
+  $('gh-test-status').textContent = test.has_token
+    ? (test.can_push ? `Terhubung (${test.full_name}, izin tulis aktif)` : `Terhubung (${test.full_name}), token tidak punya izin tulis`)
+    : `Repo terbaca (${test.full_name}, mode baca saja)`;
+  await refreshState();
+});
+
+async function refreshState() {
+  await syncUsersFromGithub().catch(() => {});
+  const existing = getSessionUser();
+  if (existing) {
+    location.replace(safeNext);
+    return;
+  }
+
+  const users = listUsers();
+  const cfg = getAppConfig();
+  firstTimeSetup = users.length === 0;
+
+  $('setup-banner').hidden = !firstTimeSetup;
+  $('tab-register').hidden = !firstTimeSetup && !cfg.allow_registration;
+  $('reg-btn-label').textContent = firstTimeSetup ? 'Buat Akun Admin Pertama' : 'Daftar Akun';
+
+  if (firstTimeSetup) {
+    switchTab('register');
+  } else if (params.get('mode') === 'register' && cfg.allow_registration) {
+    switchTab('register');
+  }
+}
+
+window.addEventListener('load', async () => {
+  icons();
+  const gh = await resolveGhSettings();
+  $('gh-owner').value = gh.owner || '';
+  $('gh-repo').value = gh.repo || '';
+  $('gh-branch').value = gh.branch || 'main';
+  $('gh-token').value = gh.token || '';
+  await refreshState();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akun &amp; GitHub · Dynamic QR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
+<link rel="stylesheet" href="assets/css/forms.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.460.0/umd/lucide.min.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Dynamic QR</a>
+    <nav class="nav">
+      <a href="dashboard.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+      <a href="qr-create.html"><i data-lucide="qr-code"></i>Buat QR</a>
+      <a href="users.html" aria-current="page"><i data-lucide="users"></i>Akun &amp; GitHub</a>
+      <a href="dashboard.html#riwayat"><i data-lucide="history"></i>Riwayat URL</a>
+      <a href="dashboard.html#backup"><i data-lucide="database-backup"></i>Backup</a>
+    </nav>
+    <div class="sidebar-user" id="sidebar-user">Memuat sesi…</div>
+    <div class="sidebar-foot"><strong>Database GitHub JSON</strong>Data akun &amp; QR tersimpan sebagai kode di repository GitHub.</div>
+  </aside>
+  <div class="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-icon menu-btn" type="button" aria-label="Buka menu" aria-expanded="false"><i data-lucide="menu"></i></button>
+      <div class="grow"><h1>Akun &amp; Pengaturan GitHub</h1><div class="sub">Kelola profil, sinkronisasi database GitHub, dan penyaringan akun pembuat link.</div></div>
+      <div class="topbar-actions">
+        <div class="user-chip" id="user-chip" hidden></div>
+        <button class="btn" type="button" id="btn-logout" hidden><i data-lucide="log-out"></i>Keluar</button>
+      </div>
+    </header>
+    <main class="content">
+      <div class="grid-2" style="margin-bottom:20px">
+        <!-- Profil Saya -->
+        <section class="card">
+          <div class="card-head"><h2>Profil Saya</h2></div>
+          <form class="form-body" id="profile-form" novalidate>
+            <div class="field">
+              <label for="prof-username">Username</label>
+              <input id="prof-username" type="text" class="mono" readonly>
+            </div>
+            <div class="field">
+              <label for="prof-name">Nama tampilan</label>
+              <input id="prof-name" type="text" maxlength="60" required>
+            </div>
+            <div class="field">
+              <label for="prof-pass">Kata sandi baru (opsional)</label>
+              <input id="prof-pass" type="password" placeholder="Kosongkan jika tidak ingin mengubah">
+            </div>
+            <button class="btn btn-primary" type="submit"><i data-lucide="save"></i>Simpan Profil</button>
+          </form>
+        </section>
+
+        <!-- Pengaturan Koneksi GitHub -->
+        <section class="card" id="github-settings">
+          <div class="card-head"><h2>Koneksi Repository GitHub</h2></div>
+          <form class="form-body" id="gh-form" novalidate>
+            <p class="hint" style="margin-bottom:14px">Token disimpan hanya di browser Anda (<code>localStorage</code>) dan tidak pernah dikirim ke file repository.</p>
+            <div class="field">
+              <label for="set-owner">Owner / Username GitHub</label>
+              <input id="set-owner" type="text" class="mono" placeholder="username">
+            </div>
+            <div class="field">
+              <label for="set-repo">Nama Repository</label>
+              <input id="set-repo" type="text" class="mono" placeholder="dynamic-qr">
+            </div>
+            <div class="field">
+              <label for="set-branch">Branch</label>
+              <input id="set-branch" type="text" class="mono" placeholder="main">
+            </div>
+            <div class="field">
+              <label for="set-pages">URL GitHub Pages (opsional)</label>
+              <input id="set-pages" type="url" class="mono" placeholder="https://username.github.io/dynamic-qr/">
+              <span class="hint">Jika diisi, QR yang dibuat dari komputer lokal tetap mengarah ke alamat GitHub Pages ini.</span>
+            </div>
+            <div class="field">
+              <label for="set-token">Personal Access Token (PAT)</label>
+              <input id="set-token" type="password" class="mono" placeholder="github_pat_... / ghp_...">
+              <span class="hint">Butuh izin <b>Contents: Read and write</b> pada repository target.</span>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-primary" type="submit"><i data-lucide="check"></i>Simpan &amp; Uji Koneksi</button>
+              <button class="btn" type="button" id="btn-clear-token">Hapus Token Lokal</button>
+              <button class="btn" type="button" id="btn-push-all"><i data-lucide="upload-cloud"></i>Sinkronkan Semua ke GitHub</button>
+            </div>
+            <p class="hint" id="gh-status-msg" style="margin-top:10px"></p>
+          </form>
+        </section>
+      </div>
+
+      <!-- Panel Admin -->
+      <section class="card" id="admin-panel" hidden>
+        <div class="card-head">
+          <h2>Kelola Akun Pembuat Link (Admin)</h2>
+          <button class="btn btn-primary" type="button" id="btn-add-user"><i data-lucide="user-plus"></i>Tambah Akun</button>
+        </div>
+
+        <div class="form-body" style="border-bottom:1px solid var(--line)">
+          <h3 style="font-size:14px;margin-bottom:12px">Aturan Akses &amp; Pendaftaran</h3>
+          <form id="policy-form" style="display:flex;flex-wrap:wrap;gap:18px;align-items:center">
+            <label class="switch">
+              <input type="checkbox" id="pol-reg">
+              <span class="track"></span>
+              <span>Izinkan pendaftaran akun mandiri</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="pol-approve">
+              <span class="track"></span>
+              <span>Akun baru wajib disetujui Admin dulu</span>
+            </label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <label for="pol-vis" style="font-weight:600;font-size:13.5px">Visibilitas Member:</label>
+              <select id="pol-vis" style="width:auto">
+                <option value="all">Lihat semua QR (hanya edit milik sendiri)</option>
+                <option value="own">Hanya lihat &amp; edit QR milik sendiri</option>
+              </select>
+            </div>
+            <button class="btn" type="submit">Simpan Aturan</button>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Akun</th>
+                <th>Peran</th>
+                <th>Status</th>
+                <th>Total QR</th>
+                <th>Terdaftar</th>
+                <th><span class="sr-only">Aksi</span></th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Modal Tambah Akun -->
+<div class="modal" id="modal-user" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mu-title">
+    <h2 id="mu-title">Tambah Akun Baru</h2>
+    <p>Akun baru akan langsung aktif dan tersimpan ke <code>data/users.json</code>.</p>
+    <form id="add-user-form" style="margin-top:14px" novalidate>
+      <div class="field"><label for="nu-name">Nama tampilan</label><input id="nu-name" type="text" required></div>
+      <div class="field"><label for="nu-user">Username</label><input id="nu-user" type="text" class="mono" required></div>
+      <div class="field"><label for="nu-pass">Kata sandi</label><input id="nu-pass" type="password" required></div>
+      <div class="field"><label for="nu-role">Peran</label>
+        <select id="nu-role"><option value="member">Member (buat &amp; kelola link sendiri)</option><option value="admin">Admin (kelola semua link &amp; akun)</option></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="mu-cancel">Batal</button>
+        <button class="btn btn-primary" type="submit">Buat Akun</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="assets/js/users.js"></script>
+</body>
+</html>

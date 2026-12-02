@@ -39,6 +39,7 @@
     </header>
     <main class="content">
       <div class="notice" id="file-warning" role="alert" hidden><strong>Halaman dibuka lewat file://</strong> Browser memblokir JavaScript modul dari file lokal. Jalankan lewat GitHub Pages atau server statis lokal agar QR dan tombol berfungsi.</div>
+      <div class="notice" id="dynamic-warning" role="alert" hidden></div>
       <div class="form-grid">
         <form class="card" id="qr-form" novalidate>
           <div class="card-head"><h2>Detail QR</h2></div>
@@ -47,12 +48,12 @@
             <div class="field"><label for="qr-id">Kode pendek (permanen)</label><input id="qr-id" type="text" class="mono" placeholder="IG001" maxlength="32" autocomplete="off"><span class="hint">Setelah disimpan, kode ini tidak bisa diubah.</span><span class="error-text" id="qr-id-err"></span></div>
             <div class="field"><label for="destination_url">URL tujuan</label><input id="destination_url" type="url" placeholder="https://instagram.com/username" autocomplete="off"><span class="error-text" id="destination_url-err"></span></div>
             <div class="field">
-              <label for="qr-mode">Mode pengalihan QR</label>
+              <label for="qr-mode">Mode QR</label>
               <select id="qr-mode">
-                <option value="dynamic">Dinamis (via redirect.html → otomatis ke URL tujuan, bisa diganti kapan saja)</option>
-                <option value="direct">Langsung (QR berisi URL tujuan secara langsung tanpa redirect)</option>
+                <option value="direct" selected>General — Langsung ke link tujuan (bisa dipindai di semua perangkat)</option>
+                <option value="dynamic">Dinamis — via redirect.html GitHub (tujuan bisa diubah kapan saja)</option>
               </select>
-              <span class="hint" id="mode-hint">Saat dipindai, <code>redirect.html</code> membaca <code>data/qr-codes.json</code> di GitHub lalu langsung mengarahkan ke URL tujuan Anda.</span>
+              <span class="hint" id="mode-hint">QR langsung berisi URL tujuan Anda, sehingga dapat dipindai dari HP/perangkat mana saja tanpa bergantung pada server atau sinkronisasi.</span>
             </div>
             <div class="field"><label for="description">Deskripsi (opsional)</label><textarea id="description" maxlength="200" placeholder="Untuk kartu nama"></textarea></div>
             <div class="field"><span class="label">Warna</span>

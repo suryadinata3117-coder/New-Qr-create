@@ -58,9 +58,10 @@
             <div class="field">
               <label for="qr-mode">Mode QR</label>
               <select id="qr-mode">
-                <option value="dynamic">Dinamis (via redirect.html → selalu ikuti URL tujuan terbaru)</option>
-                <option value="direct">Langsung (QR berisi URL tujuan langsung)</option>
+                <option value="direct">General — Langsung ke URL tujuan (kompatibel di semua perangkat)</option>
+                <option value="dynamic">Dinamis — via redirect.html GitHub (tujuan bisa diubah tanpa cetak ulang)</option>
               </select>
+              <span class="hint" id="edit-mode-hint"></span>
             </div>
             <div class="field">
               <label class="switch">

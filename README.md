@@ -4,9 +4,9 @@ Aplikasi pengelola QR Code dinamis dan multi-akun yang berjalan sepenuhnya di **
 
 ## Fitur Utama
 
-1. **Pengalihan Otomatis (`redirect.html`)**
-   - Mode **Dinamis**: QR mengarah ke `redirect.html?id=KODE`, lalu membaca `data/qr-codes.json` terbaru (via GitHub API & fallback statis) dan langsung mengalihkan (`location.replace`) ke URL tujuan yang Anda inputkan.
-   - Mode **Langsung**: QR langsung berisi URL tujuan tanpa perantara redirect.
+1. **Mode QR General & Dinamis (`qr-create.html`, `redirect.html`)**
+   - Mode **General (Default)**: QR langsung berisi URL tujuan yang diinputkan sehingga dapat dipindai dari perangkat/HP mana saja tanpa bergantung pada server maupun sinkronisasi.
+   - Mode **Dinamis**: QR mengarah ke `redirect.html?id=KODE&to=...`, membaca `data/qr-codes.json` terbaru dari GitHub (dengan fallback `&to=` bila belum tersinkronisasi) lalu mengalihkan ke URL tujuan.
    - Validasi protokol `http://` / `https://` serta status aktif/nonaktif QR.
 
 2. **Sistem Akun & Penyaringan Pembuat Link (`login.html`, `users.html`)**

@@ -103,6 +103,11 @@ export async function resolveGhSettings(repoConfig = null) {
   return { owner, repo, branch, pages_base_url, token, fileCfg };
 }
 
+export function isLocalHost() {
+  const h = location.hostname.toLowerCase();
+  return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || location.protocol === 'file:';
+}
+
 export function hasWriteConfig(settings) {
   return Boolean(settings?.owner && settings?.repo && settings?.token);
 }
@@ -121,12 +126,17 @@ export async function readGithubJsonWithMeta(path, settings) {
   if (!settings?.owner || !settings?.repo) {
     return { ok: false, reason: 'no_repo', data: null, sha: null };
   }
-  const url = `https://api.github.com/repos/${encodeURIComponent(settings.owner)}/${encodeURIComponent(settings.repo)}/contents/${path}?ref=${encodeURIComponent(settings.branch || 'main')}&t=${Date.now()}`;
+  const baseEndpoint = `https://api.github.com/repos/${encodeURIComponent(settings.owner)}/${encodeURIComponent(settings.repo)}/contents/${path}`;
+  const urls = [`${baseEndpoint}?ref=${encodeURIComponent(settings.branch || 'main')}&t=${Date.now()}`, `${baseEndpoint}?t=${Date.now()}`];
   try {
-    const res = await fetch(url, {
-      headers: ghHeaders(settings.token),
-      cache: 'no-store'
-    });
+    let res = null;
+    for (let i = 0; i < urls.length; i++) {
+      res = await fetch(urls[i], {
+        headers: ghHeaders(settings.token),
+        cache: 'no-store'
+      });
+      if (res.status !== 404) break;
+    }
     if (res.status === 404) {
       return { ok: true, missing: true, data: null, sha: null };
     }

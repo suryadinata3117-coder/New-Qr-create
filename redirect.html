@@ -108,6 +108,12 @@ async function resolveEntry(id) {
   return remoteEntry || localEntry;
 }
 
+function getFallbackUrl() {
+  const sp = new URLSearchParams(location.search);
+  const candidate = sp.get('to') || sp.get('u') || '';
+  return isValidHttpUrl(candidate) ? candidate : '';
+}
+
 async function run() {
   const id = getRequestedId();
   if (!id) {
@@ -115,13 +121,18 @@ async function run() {
     return;
   }
 
-  const entry = await resolveEntry(id);
+  let entry = await resolveEntry(id);
   if (!entry) {
-    showError(
-      'QR Code tidak ditemukan',
-      `Kode "${id}" tidak ada di database GitHub (data/qr-codes.json). Jika baru dibuat, pastikan sudah tersinkronisasi ke repository.`
-    );
-    return;
+    const fallbackUrl = getFallbackUrl();
+    if (fallbackUrl && /^[A-Za-z0-9_-]{3,32}$/.test(id)) {
+      entry = { id, name: id, destination_url: fallbackUrl, is_active: true };
+    } else {
+      showError(
+        'QR Code tidak ditemukan',
+        `Kode "${id}" tidak ada di database GitHub (data/qr-codes.json). Jika dibuat di perangkat lain, pastikan Token GitHub sudah terhubung untuk sync, atau gunakan QR mode General (Langsung).`
+      );
+      return;
+    }
   }
 
   if (entry.is_active === false) {

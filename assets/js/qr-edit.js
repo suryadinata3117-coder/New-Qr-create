@@ -49,6 +49,13 @@ async function renderPreview() {
   const payload = currentPayload();
   $('redirect-url').textContent = payload;
   $('btn-test-open').href = payload;
+  const hint = $('edit-mode-hint');
+  if (hint) {
+    hint.textContent =
+      $('qr-mode').value === 'direct'
+        ? 'Mode General: QR memuat URL tujuan langsung. Jika URL diubah, unduh/cetak ulang QR baru di samping.'
+        : 'Mode Dinamis: QR memuat link redirect.html di GitHub. Perubahan URL tujuan otomatis berlaku pada QR yang sudah dicetak setelah tersinkron ke GitHub.';
+  }
   try {
     await drawCanvas($('qr-canvas'), payload, {
       fg: $('fg').value,

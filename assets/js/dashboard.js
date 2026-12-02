@@ -184,7 +184,7 @@ function renderTable(filtered, totalVisible) {
         </td>
         <td>
           <div class="mono" style="font-weight:700">${escapeHtml(q.id)}</div>
-          <span class="badge badge-mode" style="margin-top:4px">${isDirect ? 'Langsung' : 'Dinamis'}</span>
+          <span class="badge badge-mode" style="margin-top:4px">${isDirect ? 'General' : 'Dinamis'}</span>
         </td>
         <td><span class="creator-pill">${escapeHtml(creatorLabel)}</span></td>
         <td>${activeBadge}</td>

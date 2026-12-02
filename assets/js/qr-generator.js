@@ -12,24 +12,28 @@ export function isValidId(v) {
   return /^[A-Za-z0-9_-]{3,32}$/.test(v);
 }
 
-export function redirectUrl(id, baseUrlOverride = '') {
+export function redirectUrl(id, baseUrlOverride = '', fallbackUrl = '') {
   const cleanBase = String(baseUrlOverride || '').trim();
   const base = cleanBase ? (cleanBase.endsWith('/') ? cleanBase : cleanBase + '/') : location.href;
-  return new URL('redirect.html?id=' + encodeURIComponent(id), base).href;
+  const u = new URL('redirect.html?id=' + encodeURIComponent(id), base);
+  if (isValidHttpUrl(fallbackUrl) && fallbackUrl.length <= 700) {
+    u.searchParams.set('to', fallbackUrl);
+  }
+  return u.href;
 }
 
 export function qrPayloadForEntry(entry, baseUrlOverride = '') {
   if (entry?.qr_mode === 'direct' && isValidHttpUrl(entry.destination_url)) {
     return entry.destination_url;
   }
-  return redirectUrl(entry?.id || '', baseUrlOverride);
+  return redirectUrl(entry?.id || '', baseUrlOverride, entry?.destination_url || '');
 }
 
-function matrix(text) {
+function matrix(text, ecl = 'M') {
   if (typeof window.qrcode !== 'function') {
     throw new Error('Library QR belum termuat. Muat ulang halaman.');
   }
-  const q = window.qrcode(0, 'H');
+  const q = window.qrcode(0, ecl);
   q.addData(text);
   q.make();
   const n = q.getModuleCount();
@@ -45,7 +49,7 @@ const MARGIN = 4;
 const LOGO_RATIO = 0.22;
 
 export function drawCanvas(canvas, text, { fg = '#000000', bg = '#ffffff', logo = null, size = 512 } = {}) {
-  const m = matrix(text);
+  const m = matrix(text, logo ? 'H' : 'M');
   const n = m.length;
   const cell = size / (n + MARGIN * 2);
   canvas.width = canvas.height = size;
@@ -82,7 +86,7 @@ function escAttr(s) {
 }
 
 export function toSvg(text, { fg = '#000000', bg = '#ffffff', logo = null } = {}) {
-  const m = matrix(text);
+  const m = matrix(text, logo ? 'H' : 'M');
   const n = m.length;
   const t = n + MARGIN * 2;
   let d = '';

@@ -11,7 +11,7 @@ import {
   downloadSvg
 } from './qr-generator.js';
 import { addQr, getById, nextFreeId, syncFromGithub } from './storage.js';
-import { resolveGhSettings } from './github-db.js';
+import { resolveGhSettings, hasWriteConfig, isLocalHost } from './github-db.js';
 
 const $ = (id) => document.getElementById(id);
 const f = {
@@ -29,6 +29,25 @@ let saved = false;
 let renderToken = 0;
 let currentUser = null;
 let pagesBaseUrl = '';
+let ghWriteReady = false;
+
+function updateDynamicWarning() {
+  const warn = $('dynamic-warning');
+  if (!warn) return;
+  if (f.mode.value !== 'dynamic') {
+    warn.hidden = true;
+    return;
+  }
+  if (isLocalHost() && !pagesBaseUrl) {
+    warn.innerHTML = '<strong>Perhatian Mode Dinamis di Localhost:</strong> Anda sedang membuka aplikasi dari komputer lokal dan belum mengisi <b>URL GitHub Pages</b> di <a href="users.html#github-settings">Akun &amp; GitHub</a>. QR Dinamis akan mengarah ke <code>localhost</code> dan tidak bisa dibuka dari HP lain. Gunakan mode <b>General</b> atau isi URL GitHub Pages terlebih dahulu.';
+    warn.hidden = false;
+  } else if (!ghWriteReady) {
+    warn.innerHTML = '<strong>Catatan Mode Dinamis:</strong> Token GitHub belum terhubung di <a href="users.html#github-settings">Akun &amp; GitHub</a>. QR tetap membawa link fallback <code>&amp;to=</code> agar bisa dibuka di perangkat lain, namun perubahan tujuan di masa depan hanya tersinkron ke semua perangkat jika Token GitHub dihubungkan.';
+    warn.hidden = false;
+  } else {
+    warn.hidden = true;
+  }
+}
 
 function showErr(el, msg) {
   const e = $(el.id + '-err');
@@ -163,8 +182,9 @@ f.logo.addEventListener('change', () => {
 f.mode.addEventListener('change', () => {
   $('mode-hint').innerHTML =
     f.mode.value === 'direct'
-      ? 'QR langsung berisi URL tujuan yang diinputkan (tidak bisa diubah setelah dicetak).'
-      : 'Saat dipindai, <code>redirect.html</code> membaca <code>data/qr-codes.json</code> di GitHub lalu langsung mengarahkan ke URL tujuan Anda.';
+      ? 'QR langsung berisi URL tujuan Anda, sehingga dapat dipindai dari HP/perangkat mana saja tanpa bergantung pada server atau sinkronisasi.'
+      : 'Saat dipindai, <code>redirect.html</code> membaca <code>data/qr-codes.json</code> di GitHub lalu mengalihkan ke URL tujuan terbaru (dilengkapi fallback <code>&amp;to=</code>).';
+  updateDynamicWarning();
   render();
 });
 f.url.addEventListener('input', () => {
@@ -304,8 +324,10 @@ window.addEventListener('load', async () => {
 
   const gh = await resolveGhSettings();
   pagesBaseUrl = gh.pages_base_url || '';
+  ghWriteReady = hasWriteConfig(gh);
 
   await syncFromGithub();
   f.id.value = nextFreeId('QR001');
+  updateDynamicWarning();
   render();
 });
